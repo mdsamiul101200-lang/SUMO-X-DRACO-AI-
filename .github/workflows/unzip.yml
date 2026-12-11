@@ -1,9 +1,12 @@
-name: Unzip File
+name: Unzip Any Archive
 
 on:
   push:
     branches:
       - main
+
+permissions:
+  contents: write
 
 jobs:
   unzip:
@@ -12,5 +15,21 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Unzip Archive
-        run: unzip -o "SUMO_X_DRACO_AI.zip" -d ./extracted_files
+      - name: Find and Unzip File
+        run: |
+          ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No zip file found!"
+            exit 1
+          fi
+          echo "Unzipping $ZIP_FILE..."
+          unzip -o "$ZIP_FILE" -d ./
+          rm -f "$ZIP_FILE"
+
+      - name: Save Extracted Files to Repo
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add .
+          git commit -m "Unzipped archive files" || echo "No changes to commit"
+          git push
