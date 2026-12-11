@@ -1,4 +1,4 @@
-name: Unzip Any Archive
+name: Move Files to Root
 
 on:
   push:
@@ -9,27 +9,24 @@ permissions:
   contents: write
 
 jobs:
-  unzip:
+  move-files:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Find and Unzip File
+      - name: Move files out of subfolder
         run: |
-          ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
-          if [ -z "$ZIP_FILE" ]; then
-            echo "No zip file found!"
-            exit 1
+          if [ -d "SUMO_X_DRACO_AI" ]; then
+            mv SUMO_X_DRACO_AI/* .
+            mv SUMO_X_DRACO_AI/.* . 2>/dev/null || true
+            rmdir SUMO_X_DRACO_AI
           fi
-          echo "Unzipping $ZIP_FILE..."
-          unzip -o "$ZIP_FILE" -d ./
-          rm -f "$ZIP_FILE"
 
-      - name: Save Extracted Files to Repo
+      - name: Commit and Push
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add .
-          git commit -m "Unzipped archive files" || echo "No changes to commit"
+          git commit -m "Moved project files to main directory" || echo "Nothing to move"
           git push
