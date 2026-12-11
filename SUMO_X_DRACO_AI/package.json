@@ -1,0 +1,9 @@
+{
+  "name": "sumo-x-draco-ai",
+  "version": "2.0.0",
+  "description": "SUMO X DRACO AI — signal terminal + license server",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}
